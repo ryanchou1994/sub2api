@@ -690,7 +690,8 @@ func truncateMessage(msg string) string {
 	if cutoff < 0 {
 		cutoff = 0
 	}
-	return msg[:cutoff] + ellipsis
+	// 切点可能落在多字节字符中间：丢掉残缺的尾字节，否则 PostgreSQL 会拒绝写入非法 UTF-8。
+	return strings.ToValidUTF8(msg[:cutoff], "") + ellipsis
 }
 
 // truncateForErrorBody 把上游错误响应 body 压到 monitorErrorBodySnippetMaxBytes 以内，
@@ -706,5 +707,5 @@ func truncateForErrorBody(body string) string {
 	if cutoff < 0 {
 		cutoff = 0
 	}
-	return body[:cutoff] + ellipsis
+	return strings.ToValidUTF8(body[:cutoff], "") + ellipsis
 }
